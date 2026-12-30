@@ -1,0 +1,18 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ReShade SDK
+        run: |
+          git clone --depth 1 --branch v6.3.3 https://github.com/crosire/reshade.git
+          git -C reshade submodule update --init --depth 1 deps/imgui
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile
+        run: cl /nologo /LD /O2 /MT /EHsc /std:c++17 /Ireshade\include /Ireshade\deps\imgui main.cpp /Fe:ElJefeStefanosVisuals.addon64 user32.lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ElJefeStefanosVisuals
+          path: ElJefeStefanosVisuals.addon64
